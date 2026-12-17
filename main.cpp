@@ -6,3 +6,6 @@
 #include "header/Groupe.cpp"
 #include "header/Note.cpp"
 #include "header/GestionResultats.cpp"
+int main() { 
+    return 0; 
+}
