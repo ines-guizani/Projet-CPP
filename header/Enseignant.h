@@ -9,8 +9,11 @@ private:
 
 public:
     Enseignant();
-    Enseignant(int id, const std::string& nom, const std::string& prenom,
-               const std::string& mail, const std::string& cnss);
+
+    Enseignant(int id, const std::string& nom,
+               const std::string& prenom,
+               const std::string& mail,
+               const std::string& cnss);
 
     const std::string& getCnss() const;
     void setCnss(const std::string& cnss);
