@@ -4,7 +4,7 @@
 // Matiere.h
 
 #include <string>
-#include <stdexcept>
+#include <iostream>
 
 class Matiere {
 private:
