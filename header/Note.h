@@ -11,6 +11,10 @@ constexpr double COEF_NOTE_TP     = 0.2;
 constexpr double COEF_NOTE_EXAMEN = 0.5;
 enum class TypeNote { DS, TP, Examen };
 
+std::string typeNoteEnTexte(TypeNote type);
+double coefTypeNote(TypeNote type);
+
+
 class Note {
 private:
     std::string idMatiere;
