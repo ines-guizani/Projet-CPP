@@ -27,6 +27,13 @@ public:
     int getNumInscription() const;
     double getValeur() const;
     TypeNote getType() const;
+    
+    void setIdMatiere(const std::string& idMatiere);
+    void setNumInscription(int numInscription);
+    void setValeur(double valeur);
+    void setType(TypeNote type);
+
+    friend std::ostream& operator<<(std::ostream& os, const Note& note);
 };
 
 #endif
