@@ -41,3 +41,12 @@ void Note::setValeur(double valeur) {
 void Note::setType(TypeNote type) {
     this->type = type;
 }
+
+std::ostream& operator<<(std::ostream& os, const Note& note) {
+    os << "Note{matiere=" << note.idMatiere
+       << ", inscription=" << note.numInscription
+       << ", valeur=" << note.valeur
+       << ", type=" << typeNoteEnTexte(note.type)
+       << "}";
+    return os;
+}
