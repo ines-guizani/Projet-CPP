@@ -44,3 +44,13 @@ void Matiere::setIdEnseignant(int idEnseignant) {
     }
     this->idEnseignant = idEnseignant;
 }
+
+std::ostream& operator<<(std::ostream& os, const Matiere& matiere) {
+    os << "Matiere{id=" << matiere.idMatiere
+       << ", nom=" << matiere.nomMatiere
+       << ", coef=" << matiere.coef
+       << ", idEnseignant=" << matiere.idEnseignant
+       << "}";
+    return os;
+}
+
