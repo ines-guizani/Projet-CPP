@@ -83,3 +83,15 @@ int Groupe::nombreModules() const {
 int Groupe::nombreEtudiants() const {
     return static_cast<int>(etudiants.size());
 }
+
+std::ostream& operator<<(std::ostream& os, const Groupe& groupe) {
+    os << "Groupe{id=" << groupe.idGroupe
+       << ", niveau=" << groupe.niveau
+       << ", diplome=" << groupe.diplome
+       << ", specialite=" << groupe.specialite
+       << ", numGroupe=" << groupe.numGroupe
+       << ", nbModules=" << groupe.modules.size()
+       << ", nbEtudiants=" << groupe.etudiants.size()
+       << "}";
+    return os;
+}
