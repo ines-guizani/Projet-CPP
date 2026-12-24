@@ -1,6 +1,24 @@
 #include "../header/Note.h"
 #include <stdexcept>
 
+std::string typeNoteEnTexte(TypeNote type) {
+    switch (type) {
+        case TypeNote::DS:     return "DS";
+        case TypeNote::TP:     return "TP";
+        case TypeNote::Examen: return "Examen";
+    }
+    return "Inconnu";
+}
+
+double coefTypeNote(TypeNote type) {
+    switch (type) {
+        case TypeNote::DS:     return COEF_NOTE_DS;
+        case TypeNote::TP:     return COEF_NOTE_TP;
+        case TypeNote::Examen: return COEF_NOTE_EXAMEN;
+    }
+    return 0.0;
+}
+
 Note::Note()
     : idMatiere(""), numInscription(0), valeur(0.0), type(TypeNote::DS) {}
 
