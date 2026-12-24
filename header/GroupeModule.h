@@ -26,7 +26,9 @@ public:
     void setIdGM(const std::string& idGM);
     void setNomGM(const std::string& nomGM);
     void setCoefGM(double coefGM);
-    
+    void setMatieres(const std::vector<Matiere>& matieres);
+    void ajouterMatiere(const Matiere& matiere);
+    int nombreMatieres() const;
     friend std::ostream& operator<<(std::ostream& os, const GroupeModule& groupeModule);
 
 };
