@@ -17,3 +17,30 @@ std::string Matiere::getNomMatiere() const { return nomMatiere; }
 double Matiere::getCoef() const { return coef; }
 int Matiere::getIdEnseignant() const { return idEnseignant; }
 
+void Matiere::setIdMatiere(const std::string& idMatiere) {
+    if (idMatiere.empty()) {
+        throw std::invalid_argument("Matiere::setIdMatiere : idMatiere ne doit pas etre vide");
+    }
+    this->idMatiere = idMatiere;
+}
+
+void Matiere::setNomMatiere(const std::string& nomMatiere) {
+    if (nomMatiere.empty()) {
+        throw std::invalid_argument("Matiere::setNomMatiere : nomMatiere ne doit pas etre vide");
+    }
+    this->nomMatiere = nomMatiere;
+}
+
+void Matiere::setCoef(double coef) {
+    if (coef <= 0.0) {
+        throw std::invalid_argument("Matiere::setCoef : coef doit etre strictement positif");
+    }
+    this->coef = coef;
+}
+
+void Matiere::setIdEnseignant(int idEnseignant) {
+    if (idEnseignant <= 0) {
+        throw std::invalid_argument("Matiere::setIdEnseignant : idEnseignant doit etre > 0");
+    }
+    this->idEnseignant = idEnseignant;
+}
