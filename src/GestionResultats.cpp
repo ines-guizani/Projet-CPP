@@ -68,3 +68,43 @@
         }
         return sommeMoyGMCoef / sommecoefGM;
     }
+    std::string GestionResultats::resultat(double moyenne) const
+    {
+        if (moyenne >= 10.0)
+        {
+            return "Admis";
+        }
+        else
+        {
+            return "Ajourne";
+        }
+    }
+    std::string GestionResultats::mention(double moyenne) const
+    {
+        if (moyenne >= 18.0)
+        {
+            return "Excellent";
+        }
+        else if (moyenne >= 16.0)
+        {
+            return "Tres Bien";
+        }
+        else if (moyenne >= 14.0)
+        {
+            return "Bien";
+        }
+        else if (moyenne >= 12.0)
+        {
+            return "Assez Bien";
+        }
+        else if (moyenne >= 10.0)
+        {
+            return "Passable";
+        }
+        else
+        {
+            return "";
+        }
+        
+    }
+
