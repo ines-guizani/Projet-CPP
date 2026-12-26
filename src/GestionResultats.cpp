@@ -26,10 +26,25 @@
     {
         notes.push_back(note);
     }
+    const std::vector<Enseignant>& GestionResultats::getEnseignants() const
+    {
+        return enseignants;
+    } 
+    const std::vector<Groupe>& GestionResultats::getGroupes() const
+    {
+        return groupes;
+    }
     const std::vector<Note>& GestionResultats::getNotes() const
     {
         return notes;
-    } 
+    }
+    GestionResultats::GestionResultats(const std::vector<Enseignant>& enseignants,
+                                   const std::vector<Groupe>& groupes,
+                                   const std::vector<Note>& notes)
+    : enseignants(enseignants), groupes(groupes), notes(notes)
+{
+}
+
     double GestionResultats::moyenneGroupeModule(const GroupeModule& module, int numInscription) const
     {
         double sommeCoefs = 0.0;
@@ -118,4 +133,14 @@
     }
     return false;
     }
+    std::ostream& operator<<(std::ostream& os,const GestionResultats& gestionResultats) {
+    os << "GestionResultats{enseignants=" << gestionResultats.getEnseignants().size()
+       << ", groupes=" << gestionResultats.getGroupes().size()
+       << ", notes=" << gestionResultats.getNotes().size()
+       << "}";
+    return os;
+}
+
+
+
 
