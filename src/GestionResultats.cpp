@@ -107,4 +107,15 @@
         }
         
     }
+    bool GestionResultats::aUneNote(const std::string& idMatiere, int numInscription) const
+    {
+        for (const Note& note : notes)
+        {
+        if (note.getIdMatiere() ==idMatiere && note.getNumInscription()==numInscription)
+        {
+            return true;
+        }
+    }
+    return false;
+    }
 

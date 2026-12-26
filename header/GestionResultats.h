@@ -20,6 +20,6 @@ public:
 double moyenneGenerale(const Groupe& groupe, int numInscription) const;
     std::string resultat(double moyenne) const;
     std::string mention(double moyenne) const;
-
+    bool aUneNote(const std::string& idMatiere, int numInscription) const;
 };
 #endif
