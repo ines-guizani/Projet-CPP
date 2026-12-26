@@ -16,8 +16,8 @@ public:
     const std::vector<Note>& getNotes() const;
     void ajouterNote(const Note& note);
     double moyenneMatiere(const std::string& idMatiere,int numInscription) const;
-    double moyenneGroupeModule(const std::string& idGroupe, const std::string& idModule ,int numInscription) const;
-    double moyenneGenerale(const std::string& idGroupe , int numInscription) const;
+    double moyenneGroupeModule(const GroupeModule& module, int numInscription) const;
+double moyenneGenerale(const Groupe& groupe, int numInscription) const;
     std::string resultat(double moyenne) const;
     std::string mention(double moyenne) const;
 
