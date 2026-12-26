@@ -63,16 +63,54 @@ static int lireEntier(const std::string& invite) {
     }
 }
 
+static std::string lireTexte(const std::string& invite) {
+    std::cout << invite;
+    std::string texte;
+    if (!std::getline(std::cin, texte)) {
+        std::cout << "\nFin des entrees. Au revoir.\n";
+        std::exit(0);
+    }
+    return texte;
+}
+
+static void afficherGroupesExistants(GestionResultats& g) {
+    const std::vector<Groupe>& liste = g.getGroupes();
+    if (liste.empty()) {
+        std::cout << "(aucun groupe : creez d'abord un groupe)\n";
+        return;
+    }
+    for (std::size_t i = 0; i < liste.size(); ++i)
+        std::cout << " " << liste[i] << "\n";
+}
+
+static void afficherPVMenu(GestionResultats& g) {
+    entete("AFFICHER LE PV D'UN GROUPE");
+    afficherGroupesExistants(g);
+    std::string idGroupe = lireTexte("Id du groupe : ");
+    const std::vector<Groupe>& liste = g.getGroupes();
+    for (std::size_t i = 0; i < liste.size(); ++i) {
+        if (liste[i].getIdGroupe() == idGroupe) {
+            g.afficherPV(liste[i]);
+            return;
+        }
+    }
+    std::cout << "Groupe introuvable.\n";
+}
+
 void menuPrincipal() {
     GestionResultats gestion;
     while (true) {
         std::cout << "\nGESTION DES RESULTATS DES ETUDIANTS\n"
                   <<"7/ Charger le jeu de demonstration\n"
+                  <<"8/ Afficher le PV d'un groupe\n"
                   <<"0/ Quitter\n";
         int choix = lireEntier("Votre choix : ");
         switch (choix) {
             case 7:
                 chargerJeuDemonstration(gestion);
+                break;
+            case 8:
+                afficherPVMenu(gestion);
                 break;
             case 0:
                 std::cout << "Au revoir\n";
