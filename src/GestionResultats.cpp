@@ -38,6 +38,18 @@
     {
         return notes;
     }
+    void GestionResultats::setEnseignants(const std::vector<Enseignant>& enseignants)
+    {
+        this->enseignants = enseignants;
+    }
+    void GestionResultats::setGroupes(const std::vector<Groupe>& groupes)
+    {
+        this->groupes = groupes;
+    }
+    void GestionResultats::setNotes(const std::vector<Note>& notes)
+    {
+        this->notes = notes;
+    }
     GestionResultats::GestionResultats(const std::vector<Enseignant>& enseignants,
                                    const std::vector<Groupe>& groupes,
                                    const std::vector<Note>& notes)

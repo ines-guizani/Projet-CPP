@@ -20,6 +20,9 @@ public:
     const std::vector<Enseignant>& getEnseignants() const;
     const std::vector<Groupe>& getGroupes() const;  
     const std::vector<Note>& getNotes() const;
+    void setEnseignants(const std::vector<Enseignant>& enseignants);
+    void setGroupes(const std::vector<Groupe>& groupes);
+    void setNotes(const std::vector<Note>& notes);
     void ajouterNote(const Note& note);
     double moyenneMatiere(const std::string& idMatiere,int numInscription) const;
     double moyenneGroupeModule(const GroupeModule& module, int numInscription) const;
