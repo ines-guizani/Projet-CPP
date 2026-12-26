@@ -3,5 +3,6 @@
 
 class GestionResultats;  
 void menuPrincipal();
+void chargerJeuDemonstration(GestionResultats& gestion);
 
 #endif

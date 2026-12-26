@@ -1,0 +1,66 @@
+#include "../header/GestionResultats.h"
+
+bool GestionResultats::enseignantExiste(int id) const {
+    for (std::size_t i = 0; i < enseignants.size(); ++i)
+        if (enseignants[i].getId() == id)
+            return true;
+    return false;
+}
+
+bool GestionResultats::ajouterEnseignant(const Enseignant& e) {
+    if (enseignantExiste(e.getId()))
+        return false;
+    enseignants.push_back(e);
+    return true;
+}
+
+bool GestionResultats::groupeExiste(const std::string& idGroupe) const {
+    for (std::size_t i = 0; i < groupes.size(); ++i)
+        if (groupes[i].getIdGroupe() == idGroupe)
+            return true;
+    return false;
+}
+
+bool GestionResultats::ajouterGroupe(const Groupe& g) {
+    if (groupeExiste(g.getIdGroupe()))
+        return false;
+    groupes.push_back(g);
+    return true;
+}
+
+bool GestionResultats::numInscriptionExiste(int numInscription) const {
+    for (std::size_t i = 0; i < groupes.size(); ++i) {
+        std::vector<Etudiant> etuds = groupes[i].getEtudiants();
+        for (std::size_t j = 0; j < etuds.size(); ++j)
+            if (etuds[j].getNumInscription() == numInscription)
+                return true;
+    }
+    return false;
+}
+
+bool GestionResultats::matiereExiste(const std::string& idMatiere) const {
+    for (std::size_t i = 0; i < groupes.size(); ++i) {
+        std::vector<GroupeModule> mods = groupes[i].getModules();
+        for (std::size_t j = 0; j < mods.size(); ++j) {
+            std::vector<Matiere> mats = mods[j].getMatieres();
+            for (std::size_t k = 0; k < mats.size(); ++k)
+                if (mats[k].getIdMatiere() == idMatiere)
+                    return true;
+        }
+    }
+    return false;
+}
+
+bool GestionResultats::ajouterNote(const Note& n) {
+    if (!matiereExiste(n.getIdMatiere()))
+        return false;
+    if (!numInscriptionExiste(n.getNumInscription()))
+        return false;
+    for (std::size_t i = 0; i < notes.size(); ++i)
+        if (notes[i].getIdMatiere() == n.getIdMatiere() &&
+            notes[i].getNumInscription() == n.getNumInscription() &&
+            notes[i].getType() == n.getType())
+            return false;
+    notes.push_back(n);
+    return true;
+}

@@ -21,10 +21,7 @@ double GestionResultats::moyenneMatiere(const std::string &idMatiere, int numIns
 GestionResultats::GestionResultats()
 {
 }
-void GestionResultats::ajouterNote(const Note &note)
-{
-    notes.push_back(note);
-}
+
 const std::vector<Enseignant> &GestionResultats::getEnseignants() const
 {
     return enseignants;

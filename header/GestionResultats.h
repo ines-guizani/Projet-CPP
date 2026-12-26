@@ -25,13 +25,20 @@ public:
     void setEnseignants(const std::vector<Enseignant> &enseignants);
     void setGroupes(const std::vector<Groupe> &groupes);
     void setNotes(const std::vector<Note> &notes);
-    void ajouterNote(const Note &note);
     double moyenneMatiere(const std::string &idMatiere, int numInscription) const;
     double moyenneGroupeModule(const GroupeModule &module, int numInscription) const;
     double moyenneGenerale(const Groupe &groupe, int numInscription) const;
     std::string resultat(double moyenne) const;
     std::string mention(double moyenne) const;
     bool aUneNote(const std::string &idMatiere, int numInscription) const;
+
+    bool enseignantExiste(int id) const;
+    bool ajouterEnseignant(const Enseignant& e);
+    bool groupeExiste(const std::string& idGroupe) const;
+    bool ajouterGroupe(const Groupe& g);
+    bool numInscriptionExiste(int numInscription) const;
+    bool matiereExiste(const std::string& idMatiere) const;
+    bool ajouterNote(const Note& n);
 };
 std::ostream &operator<<(std::ostream &os, const GestionResultats &gestionResultats);
 #endif
