@@ -64,3 +64,27 @@ bool GestionResultats::ajouterNote(const Note& n) {
     notes.push_back(n);
     return true;
 }
+
+bool GestionResultats::supprimerEnseignant(int id) {
+    for (std::size_t i = 0; i < enseignants.size(); ++i) {
+        if (enseignants[i].getId() == id) {
+            enseignants.erase(enseignants.begin() + i);
+            return true;
+        }
+    }
+    return false;
+}
+
+bool GestionResultats::modifierEnseignant(int id, const std::string& nom,
+                                          const std::string& prenom,
+                                          const std::string& mail) {
+    for (std::size_t i = 0; i < enseignants.size(); ++i) {
+        if (enseignants[i].getId() == id) {
+            enseignants[i].setNom(nom);
+            enseignants[i].setPrenom(prenom);
+            enseignants[i].setMail(mail);
+            return true;
+        }
+    }
+    return false;
+}

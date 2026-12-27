@@ -39,8 +39,12 @@ public:
     bool numInscriptionExiste(int numInscription) const;
     bool matiereExiste(const std::string& idMatiere) const;
     bool ajouterNote(const Note& n);
-    
+
     void afficherPV(const Groupe& groupe) const;
+
+    bool supprimerEnseignant(int id);
+    bool modifierEnseignant(int id, const std::string& nom,
+                            const std::string& prenom, const std::string& mail);
 };
 std::ostream &operator<<(std::ostream &os, const GestionResultats &gestionResultats);
 #endif

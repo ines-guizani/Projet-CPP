@@ -97,15 +97,101 @@ static void afficherPVMenu(GestionResultats& g) {
     std::cout << "Groupe introuvable.\n";
 }
 
+static void ajouterEnseignantMenu(GestionResultats& g) {
+    entete("AJOUTER UN ENSEIGNANT");
+    int id = lireEntier("Id : ");
+    if (g.enseignantExiste(id)) {
+        std::cout << "Erreur : un enseignant avec l'id " 
+                  << id
+                  << " existe deja.\n";
+        return;
+    }
+    std::string nom = lireTexte("Nom : ");
+    std::string prenom = lireTexte("Prenom : ");
+    std::string mail = lireTexte("Mail (doit contenir un @) : ");
+    std::string cnss = lireTexte("CNSS (chiffres uniquement) : ");
+    try {
+        Enseignant e(id, nom, prenom, mail, cnss);
+        g.ajouterEnseignant(e);
+        std::cout << "Enseignant ajoute : " << e << "\n";
+    } catch (const std::invalid_argument& ex) {
+        std::cout << "Valeur invalide : " << ex.what() << "\n";
+    }
+}
+
+static void supprimerEnseignantMenu(GestionResultats& g) {
+    entete("SUPPRIMER UN ENSEIGNANT");
+    int id = lireEntier("Id de l'enseignant a supprimer : ");
+    if (!g.enseignantExiste(id)) {
+        std::cout << "Aucun enseignant avec l'id " << id << ".\n";
+        return;
+    }
+    if (g.supprimerEnseignant(id))
+        std::cout << "Enseignant supprime!\n";
+}
+
+static void modifierEnseignantMenu(GestionResultats& g) {
+    entete("MODIFIER UN ENSEIGNANT");
+    int id = lireEntier("Id de l'enseignant a modifier : ");
+    if (!g.enseignantExiste(id)) {
+        std::cout << "Aucun enseignant avec l'id " << id << ".\n";
+        return;
+    }
+    std::string nom = lireTexte("Nouveau nom : ");
+    std::string prenom = lireTexte("Nouveau prenom : ");
+    std::string mail = lireTexte("Nouveau mail : ");
+    try {
+        g.modifierEnseignant(id, nom, prenom, mail);
+        std::cout << "Enseignant modifie!\n";
+    } catch (const std::invalid_argument& ex) {
+        std::cout << "Valeur invalide : " << ex.what() << "\n";
+    }
+}
+
+static void afficherEnseignantsMenu(GestionResultats& g) {
+    entete("LISTE DES ENSEIGNANTS");
+    const std::vector<Enseignant>& liste = g.getEnseignants();
+    if (liste.empty()) {
+        std::cout << "Aucun enseignant enregistre!\n";
+        return;
+    }
+    for (std::size_t i = 0; i < liste.size(); ++i)
+        std::cout << " " << liste[i] << "\n";
+}
+
+static void gererEnseignants(GestionResultats& g) {
+    while (true) {
+        entete("GERER LES ENSEIGNANTS");
+        std::cout <<"1/ Ajouter\n"
+                  <<"2/ Supprimer\n"
+                  <<"3/ Modifier\n"
+                  <<"4/ Afficher la liste\n"
+                  <<"0/ Retour\n";
+        int choix = lireEntier("Votre choix : ");
+        if (choix == 0) return;
+        switch (choix) {
+            case 1: ajouterEnseignantMenu(g); break;
+            case 2: supprimerEnseignantMenu(g); break;
+            case 3: modifierEnseignantMenu(g); break;
+            case 4: afficherEnseignantsMenu(g); break;
+            default: std::cout << "Choix invalide!\n";
+        }
+    }
+}
+
 void menuPrincipal() {
     GestionResultats gestion;
     while (true) {
         std::cout << "\nGESTION DES RESULTATS DES ETUDIANTS\n"
+                  <<"1/ Gerer les enseignants\n"
                   <<"7/ Charger le jeu de demonstration\n"
                   <<"8/ Afficher le PV d'un groupe\n"
                   <<"0/ Quitter\n";
         int choix = lireEntier("Votre choix : ");
         switch (choix) {
+            case 1:
+                gererEnseignants(gestion);
+                break;
             case 7:
                 chargerJeuDemonstration(gestion);
                 break;
