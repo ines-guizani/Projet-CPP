@@ -93,6 +93,7 @@ static void supprimerEnseignantMenu(GestionResultats& g) {
     }
     if (g.supprimerEnseignant(id))
         std::cout << "Enseignant supprime!\n";
+    else std::cout << "Impossible : il enseigne une matiere!!\n";
 }
 
 static void modifierEnseignantMenu(GestionResultats& g) {
@@ -575,6 +576,7 @@ static void supprimerMatiereMenu(GestionResultats& g) {
     }
     if (g.supprimerMatiere(idMatiere))
         std::cout << "Matiere supprimee!\n";
+    else std::cout << "Impossible : derniere matiere du module!\n";
 }
 
 static void modifierMatiereMenu(GestionResultats& g) {
