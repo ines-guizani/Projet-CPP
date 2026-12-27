@@ -129,3 +129,52 @@ bool GestionResultats::modifierGroupe(const std::string& idGroupe,
     }
     return false;
 }
+
+bool GestionResultats::ajouterEtudiant(const std::string& idGroupe, const Etudiant& e) {
+    if (numInscriptionExiste(e.getNumInscription()))
+        return false;
+    for (std::size_t i = 0; i < groupes.size(); ++i) {
+        if (groupes[i].getIdGroupe() == idGroupe) {
+            groupes[i].ajouterEtudiant(e);
+            return true;
+        }
+    }
+    return false;
+}
+
+bool GestionResultats::supprimerEtudiant(int numInscription) {
+    for (std::size_t i = 0; i < groupes.size(); ++i) {
+        std::vector<Etudiant> etuds = groupes[i].getEtudiants();
+        for (std::size_t j = 0; j < etuds.size(); ++j) {
+            if (etuds[j].getNumInscription() == numInscription) {
+                supprimerNotesEtudiant(notes, numInscription);
+                etuds.erase(etuds.begin() + j);
+                groupes[i].setEtudiants(etuds);
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+bool GestionResultats::modifierEtudiant(int numInscription, const std::string& nom,
+                                        const std::string& prenom,
+                                        const std::string& mail) {
+    for (std::size_t i = 0; i < groupes.size(); ++i) {
+        std::vector<Etudiant> etuds = groupes[i].getEtudiants();
+        bool trouve = false;
+        for (std::size_t j = 0; j < etuds.size(); ++j) {
+            if (etuds[j].getNumInscription() == numInscription) {
+                etuds[j].setNom(nom);
+                etuds[j].setPrenom(prenom);
+                etuds[j].setMail(mail);
+                trouve = true;
+            }
+        }
+        if (trouve) {
+            groupes[i].setEtudiants(etuds);
+            return true;
+        }
+    }
+    return false;
+}
