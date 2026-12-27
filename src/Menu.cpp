@@ -370,6 +370,131 @@ static void gererEtudiants(GestionResultats& g) {
     }
 }
 
+static double lireDouble(const std::string& invite) {
+    double valeur;
+    while (true) {
+        std::cout << invite;
+        if (std::cin >> valeur) {
+            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+            return valeur;
+        }
+        if (std::cin.eof()) {
+            std::cout << "\nFin des entrees. Au revoir\n";
+            std::exit(0);
+        }
+        std::cin.clear();
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+        std::cout << "Saisie invalide : entrez un nombre!\n";
+    }
+}
+
+static void afficherGMExistants(GestionResultats& g) {
+    const std::vector<Groupe>& groupes = g.getGroupes();
+    bool vide = true;
+    for (std::size_t i = 0; i < groupes.size(); ++i) {
+        std::vector<GroupeModule> mods = groupes[i].getModules();
+        for (std::size_t j = 0; j < mods.size(); ++j) {
+            std::cout << " " << mods[j]
+                      << "  [dans le groupe " << groupes[i].getIdGroupe() << "]\n";
+            vide = false;
+        }
+    }
+    if (vide)
+        std::cout << "(aucun groupe de modules)\n";
+}
+
+static void ajouterGroupeModuleMenu(GestionResultats& g) {
+    entete("AJOUTER UN GROUPE DE MODULES");
+    afficherGroupesExistants(g);
+    std::string idGroupe = lireTexte("Id du groupe cible : ");
+    if (!g.groupeExiste(idGroupe)) {
+        std::cout << "Groupe introuvable!\n";
+        return;
+    }
+    std::string idGM = lireTexte("Id du groupe de modules : ");
+    if (g.gmExiste(idGM)) {
+        std::cout << "Erreur : cet idGM existe deja!\n";
+        return;
+    }
+    std::string nomGM = lireTexte("Nom (ex : Informatique) : ");
+    double coefGM = lireDouble("Coefficient du GM (> 0) : ");
+    std::cout << "Premiere matiere du GM :\n";
+    std::string idMatiere = lireTexte("  Id de la matiere : ");
+    std::string nomMatiere = lireTexte("  Nom de la matiere : ");
+    double coef = lireDouble("  Coefficient (> 0) : ");
+    int idEns = lireEntier("  Id de l'enseignant : ");
+    if (!g.enseignantExiste(idEns)) {
+        std::cout << "Erreur : enseignant inexistant (creez-le d'abord)!\n";
+        return;
+    }
+    try {
+        Matiere m(idMatiere, nomMatiere, coef, idEns);
+        std::vector<Matiere> mats;
+        mats.push_back(m);
+        GroupeModule gm(idGM, nomGM, coefGM, mats);
+        while (confirmer("Ajouter une autre matiere a ce GM ? (o/n) : ")) {
+            std::string idM = lireTexte("  Id de la matiere : ");
+            if (g.matiereExiste(idM)) {
+                std::cout << "  Erreur : idMatiere deja pris!\n";
+                continue;
+            }
+            std::string nomM = lireTexte("  Nom de la matiere : ");
+            double c = lireDouble("  Coefficient (> 0) : ");
+            int idE = lireEntier("  Id de l'enseignant : ");
+            if (!g.enseignantExiste(idE)) {
+                std::cout << "  Erreur : enseignant inexistant!\n";
+                continue;
+            }
+            gm.ajouterMatiere(Matiere(idM, nomM, c, idE));
+        }
+        if (g.ajouterGroupeModule(idGroupe, gm))
+            std::cout << "Groupe de modules ajoute!\n";
+        else
+            std::cout << "Ajout impossible (id deja pris ?)!\n";
+    } catch (const std::invalid_argument& ex) {
+        std::cout << "Valeur invalide : " << ex.what() << "!\n";
+    }
+}
+
+static void modifierGroupeModuleMenu(GestionResultats& g) {
+    entete("MODIFIER UN GROUPE DE MODULES");
+    std::string idGM = lireTexte("IdGM a modifier : ");
+    if (!g.gmExiste(idGM)) {
+        std::cout << "Groupe de modules introuvable!\n";
+        return;
+    }
+    std::string nomGM = lireTexte("Nouveau nom : ");
+    double coefGM = lireDouble("Nouveau coefficient (> 0) : ");
+    try {
+        g.modifierGroupeModule(idGM, nomGM, coefGM);
+        std::cout << "Groupe de modules modifie!\n";
+    } catch (const std::invalid_argument& ex) {
+        std::cout << "Valeur invalide : " << ex.what() << "!\n";
+    }
+}
+
+static void gererGroupesModules(GestionResultats& g) {
+    while (true) {
+        entete("GERER LES GROUPES DE MODULES");
+        std::cout <<"1/ Ajouter\n"
+                  <<"2/ Modifier\n"
+                  <<"3/ Afficher la liste\n"
+                  <<"0/ Retour\n"
+                  <<"RQ: suppression : passez par la suppression du groupe\n";
+        int choix = lireEntier("Votre choix : ");
+        if (choix == 0) return;
+        if (choix == 1) {
+            ajouterGroupeModuleMenu(g);
+        } else if (choix == 2) {
+            modifierGroupeModuleMenu(g);
+        } else if (choix == 3) {
+            afficherGMExistants(g);
+        } else {
+            std::cout << "Choix invalide.\n";
+        }
+    }
+}
+
 void chargerJeuDemonstration(GestionResultats& gestion) {
     entete("CHARGEMENT DU JEU DE DEMONSTRATION");
     Enseignant ens1(10, "Mehrez", "Ichrak", "ichrak.mehrez@fst.utm.tn", "12345678");
@@ -411,6 +536,7 @@ void menuPrincipal() {
         std::cout << "\nGESTION DES RESULTATS DES ETUDIANTS\n"
                   <<"1/ Gerer les enseignants\n"
                   <<"2/ Gerer les etudiants\n"
+                  <<"4/ Gerer les groupes de modules\n"
                   <<"5/ Gerer les groupes\n"
                   <<"7/ Charger le jeu de demonstration\n"
                   <<"8/ Afficher le PV d'un groupe\n"
@@ -422,6 +548,9 @@ void menuPrincipal() {
                 break;
             case 2:
                 gererEtudiants(gestion);
+                break;
+            case 4:
+                gererGroupesModules(gestion);
                 break;
             case 5:
                 gererGroupes(gestion);

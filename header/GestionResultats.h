@@ -55,6 +55,11 @@ public:
     bool supprimerEtudiant(int numInscription);
     bool modifierEtudiant(int numInscription, const std::string& nom,
                           const std::string& prenom, const std::string& mail);
+
+    bool gmExiste(const std::string& idGM) const;
+    bool ajouterGroupeModule(const std::string& idGroupe, const GroupeModule& gm);
+    bool modifierGroupeModule(const std::string& idGM, 
+                              const std::string& nomGM,double coefGM);
 };
 std::ostream &operator<<(std::ostream &os, const GestionResultats &gestionResultats);
 #endif
