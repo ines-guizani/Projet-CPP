@@ -598,6 +598,100 @@ static void gererMatieres(GestionResultats& g) {
     }
 }
 
+static TypeNote lireTypeNote() {
+    while (true) {
+        int t = lireEntier("Type de note (1=DS, 2=TP, 3=Examen) : ");
+        if (t == 1) return TypeNote::DS;
+        if (t == 2) return TypeNote::TP;
+        if (t == 3) return TypeNote::Examen;
+        std::cout << "Choix invalide (1, 2 ou 3)!\n";
+    }
+}
+
+static void ajouterNoteMenu(GestionResultats& g) {
+    entete("AJOUTER UNE NOTE");
+    afficherMatieresExistantes(g);
+    std::string idMatiere = lireTexte("Id de la matiere : ");
+    if (!g.matiereExiste(idMatiere)) {
+        std::cout << "Matiere introuvable!\n";
+        return;
+    }
+    int num = lireEntier("Num_inscription de l'etudiant : ");
+    if (!g.numInscriptionExiste(num)) {
+        std::cout << "Etudiant introuvable!\n";
+        return;
+    }
+    TypeNote type = lireTypeNote();
+    double valeur = lireDouble("Valeur (entre 0 et 20) : ");
+    try {
+        Note n(idMatiere, num, valeur, type);
+        if (g.ajouterNote(n))
+            std::cout << "Note ajoutee : " << n << "\n";
+        else
+            std::cout << "Ajout impossible (matiere ou etudiant inexistant ou note de ce type deja existante : modifiez-la)!\n";
+    } catch (const std::invalid_argument& ex) {
+        std::cout << "Valeur invalide : " << ex.what() << "!\n";
+    }
+}
+
+static void supprimerNoteMenu(GestionResultats& g) {
+    entete("SUPPRIMER UNE NOTE");
+    std::string idMatiere = lireTexte("Id de la matiere : ");
+    int num = lireEntier("Num_inscription : ");
+    TypeNote type = lireTypeNote();
+    if (g.supprimerNote(idMatiere, num, type))
+        std::cout << "Note supprimee!\n";
+    else
+        std::cout << "Note introuvable!\n";
+}
+
+static void modifierNoteMenu(GestionResultats& g) {
+    entete("MODIFIER UNE NOTE");
+    std::string idMatiere = lireTexte("Id de la matiere : ");
+    int num = lireEntier("Num_inscription : ");
+    TypeNote type = lireTypeNote();
+    double valeur = lireDouble("Nouvelle valeur (0 a 20) : ");
+    try {
+        if (g.modifierNote(idMatiere, num, type, valeur))
+            std::cout << "Note modifiee!\n";
+        else
+            std::cout << "Note introuvable!\n";
+    } catch (const std::invalid_argument& ex) {
+        std::cout << "Valeur invalide : " << ex.what() << "!\n";
+    }
+}
+
+static void afficherNotesMenu(GestionResultats& g) {
+    entete("LISTE DES NOTES");
+    const std::vector<Note>& liste = g.getNotes();
+    if (liste.empty()) {
+        std::cout << "Aucune note enregistree!\n";
+        return;
+    }
+    for (std::size_t i = 0; i < liste.size(); ++i)
+        std::cout << " " << liste[i] << "\n";
+}
+
+static void gererNotes(GestionResultats& g) {
+    while (true) {
+        entete("GERER LES NOTES");
+        std::cout <<"1/ Ajouter\n"
+                  <<"2/ Supprimer\n"
+                  <<"3/ Modifier\n"
+                  <<"4/ Afficher toutes les notes\n"
+                  <<"0/ Retour\n";
+        int choix = lireEntier("Votre choix : ");
+        if (choix == 0) return;
+        switch (choix) {
+            case 1: ajouterNoteMenu(g); break;
+            case 2: supprimerNoteMenu(g); break;
+            case 3: modifierNoteMenu(g); break;
+            case 4: afficherNotesMenu(g); break;
+            default: std::cout << "Choix invalide!\n";
+        }
+    }
+}
+
 void chargerJeuDemonstration(GestionResultats& gestion) {
     entete("CHARGEMENT DU JEU DE DEMONSTRATION");
     Enseignant ens1(10, "Mehrez", "Ichrak", "ichrak.mehrez@fst.utm.tn", "12345678");
@@ -642,6 +736,7 @@ void menuPrincipal() {
                   <<"3/ Gerer les matieres\n"
                   <<"4/ Gerer les groupes de modules\n"
                   <<"5/ Gerer les groupes\n"
+                  <<"6/ Gerer les notes\n"
                   <<"7/ Charger le jeu de demonstration\n"
                   <<"8/ Afficher le PV d'un groupe\n"
                   <<"0/ Quitter\n";
@@ -661,6 +756,9 @@ void menuPrincipal() {
                 break;
             case 5:
                 gererGroupes(gestion);
+                break;
+            case 6:
+                gererNotes(gestion);
                 break;
             case 7:
                 chargerJeuDemonstration(gestion);

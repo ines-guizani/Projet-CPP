@@ -93,9 +93,7 @@ bool GestionResultats::supprimerEnseignant(int id) {
     return false;
 }
 
-bool GestionResultats::modifierEnseignant(int id, const std::string& nom,
-                                          const std::string& prenom,
-                                          const std::string& mail) {
+bool GestionResultats::modifierEnseignant(int id, const std::string& nom,const std::string& prenom,const std::string& mail) {
     for (std::size_t i = 0; i < enseignants.size(); ++i) {
         if (enseignants[i].getId() == id) {
             enseignants[i].setNom(nom);
@@ -122,11 +120,7 @@ bool GestionResultats::supprimerGroupe(const std::string& idGroupe) {
     return false;
 }
 
-bool GestionResultats::modifierGroupe(const std::string& idGroupe,
-                                      const std::string& niveau,
-                                      const std::string& diplome,
-                                      const std::string& specialite,
-                                      int numGroupe) {
+bool GestionResultats::modifierGroupe(const std::string& idGroupe,const std::string& niveau,const std::string& diplome,const std::string& specialite,int numGroupe) {
     for (std::size_t i = 0; i < groupes.size(); ++i) {
         if (groupes[i].getIdGroupe() == idGroupe) {
             groupes[i].setNiveau(niveau);
@@ -166,9 +160,7 @@ bool GestionResultats::supprimerEtudiant(int numInscription) {
     return false;
 }
 
-bool GestionResultats::modifierEtudiant(int numInscription, const std::string& nom,
-                                        const std::string& prenom,
-                                        const std::string& mail) {
+bool GestionResultats::modifierEtudiant(int numInscription, const std::string& nom,const std::string& prenom,const std::string& mail) {
     for (std::size_t i = 0; i < groupes.size(); ++i) {
         std::vector<Etudiant> etuds = groupes[i].getEtudiants();
         bool trouve = false;
@@ -198,8 +190,7 @@ bool GestionResultats::gmExiste(const std::string& idGM) const {
     return false;
 }
 
-bool GestionResultats::ajouterGroupeModule(const std::string& idGroupe,
-                                           const GroupeModule& gm) {
+bool GestionResultats::ajouterGroupeModule(const std::string& idGroupe,const GroupeModule& gm) {
     if (gmExiste(gm.getIdGM()))
         return false;
     std::vector<Matiere> mats = gm.getMatieres();
@@ -215,9 +206,7 @@ bool GestionResultats::ajouterGroupeModule(const std::string& idGroupe,
     return false;
 }
 
-bool GestionResultats::modifierGroupeModule(const std::string& idGM,
-                                            const std::string& nomGM,
-                                            double coefGM) {
+bool GestionResultats::modifierGroupeModule(const std::string& idGM,const std::string& nomGM,double coefGM) {
     for (std::size_t i = 0; i < groupes.size(); ++i) {
         std::vector<GroupeModule> mods = groupes[i].getModules();
         bool trouve = false;
@@ -236,9 +225,7 @@ bool GestionResultats::modifierGroupeModule(const std::string& idGM,
     return false;
 }
 
-bool GestionResultats::ajouterMatiere(const std::string& idGroupe,
-                                      const std::string& idGM,
-                                      const Matiere& m) {
+bool GestionResultats::ajouterMatiere(const std::string& idGroupe,const std::string& idGM,const Matiere& m) {
     if (matiereExiste(m.getIdMatiere()))
         return false;
     if (!enseignantExiste(m.getIdEnseignant()))
@@ -285,9 +272,7 @@ bool GestionResultats::supprimerMatiere(const std::string& idMatiere) {
     return false;
 }
 
-bool GestionResultats::modifierMatiere(const std::string& idMatiere,
-                                       const std::string& nomMatiere,
-                                       double coef) {
+bool GestionResultats::modifierMatiere(const std::string& idMatiere,const std::string& nomMatiere,double coef) {
     for (std::size_t i = 0; i < groupes.size(); ++i) {
         std::vector<GroupeModule> mods = groupes[i].getModules();
         bool trouve = false;
@@ -305,6 +290,29 @@ bool GestionResultats::modifierMatiere(const std::string& idMatiere,
         }
         if (trouve) {
             groupes[i].setModules(mods);
+            return true;
+        }
+    }
+    return false;
+}
+
+bool GestionResultats::supprimerNote(const std::string& idMatiere,int numInscription, TypeNote type) {
+    for (std::size_t i = 0; i < notes.size(); ++i) {
+        if (notes[i].getIdMatiere() == idMatiere &&
+            notes[i].getNumInscription() == numInscription &&
+            notes[i].getType() == type) {
+            notes.erase(notes.begin() + i);
+            return true;
+        }
+    }
+    return false;
+}
+bool GestionResultats::modifierNote(const std::string& idMatiere,int numInscription, TypeNote type,double nouvelleValeur) {
+    for (std::size_t i = 0; i < notes.size(); ++i) {
+        if (notes[i].getIdMatiere() == idMatiere &&
+            notes[i].getNumInscription() == numInscription &&
+            notes[i].getType() == type) {
+            notes[i].setValeur(nouvelleValeur);
             return true;
         }
     }

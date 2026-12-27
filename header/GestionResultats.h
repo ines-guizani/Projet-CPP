@@ -66,6 +66,10 @@ public:
     bool supprimerMatiere(const std::string& idMatiere);
     bool modifierMatiere(const std::string& idMatiere, const std::string& nomMatiere,
                          double coef);
+    bool supprimerNote(const std::string& idMatiere, int numInscription,
+                       TypeNote type);
+    bool modifierNote(const std::string& idMatiere, int numInscription,
+                      TypeNote type, double nouvelleValeur);
 };
 std::ostream &operator<<(std::ostream &os, const GestionResultats &gestionResultats);
 #endif
