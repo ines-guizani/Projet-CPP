@@ -435,7 +435,12 @@ static void ajouterGroupeModuleMenu(GestionResultats& g) {
         GroupeModule gm(idGM, nomGM, coefGM, mats);
         while (confirmer("Ajouter une autre matiere a ce GM ? (o/n) : ")) {
             std::string idM = lireTexte("  Id de la matiere : ");
-            if (g.matiereExiste(idM)) {
+            bool dejaPris = g.matiereExiste(idM);
+            std::vector<Matiere> nouvelles = gm.getMatieres();
+            for (std::size_t i = 0; i < nouvelles.size(); ++i)
+                if (nouvelles[i].getIdMatiere() == idM)
+                    dejaPris = true;
+            if (dejaPris) {
                 std::cout << "  Erreur : idMatiere deja pris!\n";
                 continue;
             }
