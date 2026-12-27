@@ -45,6 +45,11 @@ public:
     bool supprimerEnseignant(int id);
     bool modifierEnseignant(int id, const std::string& nom,
                             const std::string& prenom, const std::string& mail);
+                            
+    bool supprimerGroupe(const std::string& idGroupe);
+    bool modifierGroupe(const std::string& idGroupe, const std::string& niveau,
+                        const std::string& diplome, const std::string& specialite,
+                        int numGroupe);
 };
 std::ostream &operator<<(std::ostream &os, const GestionResultats &gestionResultats);
 #endif

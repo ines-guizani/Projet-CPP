@@ -10,41 +10,6 @@ static void entete(const std::string& titre) {
     std::cout << "\n-" << titre << "-\n";
 }
 
-void chargerJeuDemonstration(GestionResultats& gestion) {
-    entete("CHARGEMENT DU JEU DE DEMONSTRATION");
-    Enseignant ens1(10, "Mehrez", "Ichrak", "ichrak.mehrez@fst.utm.tn", "12345678");
-    gestion.ajouterEnseignant(ens1);
-    std::vector<Matiere> matsInfo;
-    matsInfo.push_back(Matiere("POO", "POO", 2.0, 10));
-    matsInfo.push_back(Matiere("BD", "BD", 1.0, 10));
-    GroupeModule gmInfo("GM-INFO", "Info", 3.0, matsInfo);
-    std::vector<Matiere> matsMath;
-    matsMath.push_back(Matiere("AN", "Analyse", 1.0, 10));
-    matsMath.push_back(Matiere("AG", "Algebre", 1.0, 10));
-    GroupeModule gmMath("GM-MATH", "Maths", 2.0, matsMath);
-    Groupe groupe("G1", "Premiere", "ING", "INF", 1);
-    groupe.ajouterModule(gmInfo);
-    groupe.ajouterModule(gmMath);
-    groupe.ajouterEtudiant(Etudiant(1, "Ben Salah", "Ali", "ali.bensalah@fst.tn", 101));
-    groupe.ajouterEtudiant(Etudiant(2, "Trabelsi", "Sara", "sara.trabelsi@fst.tn", 102));
-    groupe.ajouterEtudiant(Etudiant(3, "Gharbi", "Mehdi", "mehdi.gharbi@fst.tn", 103));
-    gestion.ajouterGroupe(groupe);
-    gestion.ajouterNote(Note("POO", 101, 14.0, TypeNote::Examen));
-    gestion.ajouterNote(Note("BD", 101, 11.0, TypeNote::Examen));
-    gestion.ajouterNote(Note("AN", 101, 12.0, TypeNote::Examen));
-    gestion.ajouterNote(Note("AG", 101, 9.0, TypeNote::Examen));
-    gestion.ajouterNote(Note("POO", 102, 8.0, TypeNote::Examen));
-    gestion.ajouterNote(Note("BD", 102, 10.0, TypeNote::Examen));
-    gestion.ajouterNote(Note("AN", 102, 9.0, TypeNote::Examen));
-    gestion.ajouterNote(Note("AG", 102, 7.0, TypeNote::Examen));
-    gestion.ajouterNote(Note("POO", 103, 17.0, TypeNote::Examen));
-    gestion.ajouterNote(Note("BD", 103, 16.0, TypeNote::Examen));
-    gestion.ajouterNote(Note("AN", 103, 15.0, TypeNote::Examen));
-    gestion.ajouterNote(Note("AG", 103, 18.0, TypeNote::Examen));
-    std::cout << "Jeu de demonstration charge..\n"
-              <<"Affichez maintenant le PV pour verifier\n";
-}
-
 static int lireEntier(const std::string& invite) {
     int valeur;
     while (true) {
@@ -179,11 +144,158 @@ static void gererEnseignants(GestionResultats& g) {
     }
 }
 
+static bool confirmer(const std::string& invite) {
+    std::string reponse = lireTexte(invite);
+    return (!reponse.empty() && (reponse[0] == 'o' || reponse[0] == 'O'));
+}
+
+static void ajouterGroupeMenu(GestionResultats& g) {
+    entete("AJOUTER UN GROUPE");
+    std::string idGroupe = lireTexte("Id du groupe : ");
+    if (g.groupeExiste(idGroupe)) {
+        std::cout << "Erreur : cet id de groupe existe deja!\n";
+        return;
+    }
+    std::string niveau = lireTexte("Niveau (Premiere, Deuxieme,...): ");
+    std::string diplome = lireTexte("Diplome (ING, Master, LMD,...): ");
+    std::string specialite = lireTexte("Specialite (INF, INDUS,...): ");
+    int num = lireEntier("Numero du groupe (>= 1) : ");
+    try {
+        Groupe gr(idGroupe, niveau, diplome, specialite, num);
+        g.ajouterGroupe(gr);
+        std::cout << "Groupe ajoute.\n";
+    } catch (const std::invalid_argument& ex) {
+        std::cout << "Valeur invalide : " << ex.what() << "!\n";
+    }
+}
+
+static void supprimerGroupeMenu(GestionResultats& g) {
+    entete("SUPPRIMER UN GROUPE");
+    std::string idGroupe = lireTexte("Id du groupe a supprimer : ");
+    if (!g.groupeExiste(idGroupe)) {
+        std::cout << "Groupe introuvable!\n";
+        return;
+    }
+    if (confirmer("Supprimer le groupe et les notes de ses etudiants ? (o/n): ")) {
+        if (g.supprimerGroupe(idGroupe))
+            std::cout << "Groupe supprime!\n";
+    } else {
+        std::cout << "Suppression annulee!\n";
+    }
+}
+
+static void modifierGroupeMenu(GestionResultats& g) {
+    entete("MODIFIER UN GROUPE");
+    std::string idGroupe = lireTexte("Id du groupe a modifier : ");
+    if (!g.groupeExiste(idGroupe)) {
+        std::cout << "Groupe introuvable!\n";
+        return;
+    }
+    std::string niveau = lireTexte("Nouveau niveau : ");
+    std::string diplome = lireTexte("Nouveau diplome : ");
+    std::string specialite = lireTexte("Nouvelle specialite : ");
+    int num = lireEntier("Nouveau numero (>= 1) : ");
+    try {
+        g.modifierGroupe(idGroupe, niveau, diplome, specialite, num);
+        std::cout << "Groupe modifie!\n";
+    } catch (const std::invalid_argument& ex) {
+        std::cout << "Valeur invalide : " << ex.what() << "\n";
+    }
+}
+
+static void afficherGroupeDetail(const Groupe& gr) {
+    std::cout << " " << gr << "\n";
+    std::vector<GroupeModule> mods = gr.getModules();
+    for (std::size_t j = 0; j < mods.size(); ++j) {
+        std::cout << "   " << mods[j] << "\n";
+        std::vector<Matiere> mats = mods[j].getMatieres();
+        for (std::size_t k = 0; k < mats.size(); ++k)
+            std::cout << "     " << mats[k] << "\n";
+    }
+    std::vector<Etudiant> etuds = gr.getEtudiants();
+    for (std::size_t j = 0; j < etuds.size(); ++j)
+        std::cout << "   " << etuds[j] << "\n";
+}
+
+static void gererGroupes(GestionResultats& g) {
+    while (true) {
+        entete("GERER LES GROUPES");
+        std::cout <<"1/ Ajouter\n"
+                  <<"2/ Supprimer\n"
+                  <<"3/ Modifier\n"
+                  <<"4/ Afficher et rechercher\n"
+                  <<"0/ Retour\n";
+        int choix = lireEntier("Votre choix : ");
+        if (choix == 0) return;
+        if (choix == 1) {
+            ajouterGroupeMenu(g);
+        } else if (choix == 2) {
+            supprimerGroupeMenu(g);
+        } else if (choix == 3) {
+            modifierGroupeMenu(g);
+        } else if (choix == 4) {
+        std::string idGroupe = lireTexte("Id du groupe (vide = tous) : ");
+            const std::vector<Groupe>& liste = g.getGroupes();
+            if (idGroupe.empty()) {
+                for (std::size_t i = 0; i < liste.size(); ++i)
+                    afficherGroupeDetail(liste[i]);
+            } else {
+                bool trouve = false;
+                for (std::size_t i = 0; i < liste.size(); ++i)
+                    if (liste[i].getIdGroupe() == idGroupe) {
+                        afficherGroupeDetail(liste[i]);
+                        trouve = true;
+                    }
+                if (!trouve)
+                    std::cout << "Groupe introuvable!\n";
+            }
+        } else {
+            std::cout << "Choix invalide!\n";
+        }
+    }
+}
+
+void chargerJeuDemonstration(GestionResultats& gestion) {
+    entete("CHARGEMENT DU JEU DE DEMONSTRATION");
+    Enseignant ens1(10, "Mehrez", "Ichrak", "ichrak.mehrez@fst.utm.tn", "12345678");
+    gestion.ajouterEnseignant(ens1);
+    std::vector<Matiere> matsInfo;
+    matsInfo.push_back(Matiere("POO", "POO", 2.0, 10));
+    matsInfo.push_back(Matiere("BD", "BD", 1.0, 10));
+    GroupeModule gmInfo("GM-INFO", "Info", 3.0, matsInfo);
+    std::vector<Matiere> matsMath;
+    matsMath.push_back(Matiere("AN", "Analyse", 1.0, 10));
+    matsMath.push_back(Matiere("AG", "Algebre", 1.0, 10));
+    GroupeModule gmMath("GM-MATH", "Maths", 2.0, matsMath);
+    Groupe groupe("G1", "Premiere", "ING", "INF", 1);
+    groupe.ajouterModule(gmInfo);
+    groupe.ajouterModule(gmMath);
+    groupe.ajouterEtudiant(Etudiant(1, "Ben Salah", "Ali", "ali.bensalah@fst.tn", 101));
+    groupe.ajouterEtudiant(Etudiant(2, "Trabelsi", "Sara", "sara.trabelsi@fst.tn", 102));
+    groupe.ajouterEtudiant(Etudiant(3, "Gharbi", "Mehdi", "mehdi.gharbi@fst.tn", 103));
+    gestion.ajouterGroupe(groupe);
+    gestion.ajouterNote(Note("POO", 101, 14.0, TypeNote::Examen));
+    gestion.ajouterNote(Note("BD", 101, 11.0, TypeNote::Examen));
+    gestion.ajouterNote(Note("AN", 101, 12.0, TypeNote::Examen));
+    gestion.ajouterNote(Note("AG", 101, 9.0, TypeNote::Examen));
+    gestion.ajouterNote(Note("POO", 102, 8.0, TypeNote::Examen));
+    gestion.ajouterNote(Note("BD", 102, 10.0, TypeNote::Examen));
+    gestion.ajouterNote(Note("AN", 102, 9.0, TypeNote::Examen));
+    gestion.ajouterNote(Note("AG", 102, 7.0, TypeNote::Examen));
+    gestion.ajouterNote(Note("POO", 103, 17.0, TypeNote::Examen));
+    gestion.ajouterNote(Note("BD", 103, 16.0, TypeNote::Examen));
+    gestion.ajouterNote(Note("AN", 103, 15.0, TypeNote::Examen));
+    gestion.ajouterNote(Note("AG", 103, 18.0, TypeNote::Examen));
+    std::cout << "Jeu de demonstration charge..\n"
+              <<"Affichez maintenant le PV pour verifier\n";
+}
+
 void menuPrincipal() {
     GestionResultats gestion;
     while (true) {
         std::cout << "\nGESTION DES RESULTATS DES ETUDIANTS\n"
                   <<"1/ Gerer les enseignants\n"
+                  <<"5/ Gerer les groupes\n"
                   <<"7/ Charger le jeu de demonstration\n"
                   <<"8/ Afficher le PV d'un groupe\n"
                   <<"0/ Quitter\n";
@@ -191,6 +303,9 @@ void menuPrincipal() {
         switch (choix) {
             case 1:
                 gererEnseignants(gestion);
+                break;
+            case 5:
+                gererGroupes(gestion);
                 break;
             case 7:
                 chargerJeuDemonstration(gestion);

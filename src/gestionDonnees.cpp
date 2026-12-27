@@ -1,5 +1,14 @@
 #include "../header/GestionResultats.h"
 
+static void supprimerNotesEtudiant(std::vector<Note>& notes, int numInscription) {
+    for (std::size_t i = 0; i < notes.size(); ) {
+        if (notes[i].getNumInscription() == numInscription)
+            notes.erase(notes.begin() + i);
+        else
+            ++i;
+    }
+}
+
 bool GestionResultats::enseignantExiste(int id) const {
     for (std::size_t i = 0; i < enseignants.size(); ++i)
         if (enseignants[i].getId() == id)
@@ -83,6 +92,38 @@ bool GestionResultats::modifierEnseignant(int id, const std::string& nom,
             enseignants[i].setNom(nom);
             enseignants[i].setPrenom(prenom);
             enseignants[i].setMail(mail);
+            return true;
+        }
+    }
+    return false;
+}
+
+
+
+bool GestionResultats::supprimerGroupe(const std::string& idGroupe) {
+    for (std::size_t i = 0; i < groupes.size(); ++i) {
+        if (groupes[i].getIdGroupe() == idGroupe) {
+            std::vector<Etudiant> etuds = groupes[i].getEtudiants();
+            for (std::size_t j = 0; j < etuds.size(); ++j)
+                supprimerNotesEtudiant(notes, etuds[j].getNumInscription());
+            groupes.erase(groupes.begin() + i);
+            return true;
+        }
+    }
+    return false;
+}
+
+bool GestionResultats::modifierGroupe(const std::string& idGroupe,
+                                      const std::string& niveau,
+                                      const std::string& diplome,
+                                      const std::string& specialite,
+                                      int numGroupe) {
+    for (std::size_t i = 0; i < groupes.size(); ++i) {
+        if (groupes[i].getIdGroupe() == idGroupe) {
+            groupes[i].setNiveau(niveau);
+            groupes[i].setDiplome(diplome);
+            groupes[i].setSpecialite(specialite);
+            groupes[i].setNumGroupe(numGroupe);
             return true;
         }
     }
