@@ -473,14 +473,29 @@ static void modifierGroupeModuleMenu(GestionResultats& g) {
     }
 }
 
+static void supprimerGroupeModuleMenu(GestionResultats& g) {
+    entete("SUPPRIMER UN GROUPE DE MODULES");
+    std::string idGM = lireTexte("IdGM a supprimer : ");
+    if (!g.gmExiste(idGM)) {
+        std::cout << "Groupe de modules introuvable!!\n";
+        return;
+    }
+    if (confirmer("Supprimer aussi ses matieres et leurs notes ? (o/n) : ")) {
+        if (g.supprimerGroupeModule(idGM))
+            std::cout << "Groupe de modules supprime!\n";
+    } else {
+        std::cout << "Suppression annulee!\n";
+    }
+}
+
 static void gererGroupesModules(GestionResultats& g) {
     while (true) {
         entete("GERER LES GROUPES DE MODULES");
         std::cout <<"1/ Ajouter\n"
                   <<"2/ Modifier\n"
                   <<"3/ Afficher la liste\n"
-                  <<"0/ Retour\n"
-                  <<"RQ: suppression : passez par la suppression du groupe\n";
+                  <<"4/ Supprimer\n"
+                  <<"0/ Retour\n";
         int choix = lireEntier("Votre choix : ");
         if (choix == 0) return;
         if (choix == 1) {
@@ -489,8 +504,10 @@ static void gererGroupesModules(GestionResultats& g) {
             modifierGroupeModuleMenu(g);
         } else if (choix == 3) {
             afficherGMExistants(g);
+        } else if (choix == 4) {
+            supprimerGroupeModuleMenu(g);
         } else {
-            std::cout << "Choix invalide!\n";
+            std::cout << "Choix invalide.\n";
         }
     }
 }

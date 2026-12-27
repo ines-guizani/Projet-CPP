@@ -318,3 +318,20 @@ bool GestionResultats::modifierNote(const std::string& idMatiere,int numInscript
     }
     return false;
 }
+
+bool GestionResultats::supprimerGroupeModule(const std::string& idGM) {
+    for (std::size_t i = 0; i < groupes.size(); ++i) {
+        std::vector<GroupeModule> mods = groupes[i].getModules();
+        for (std::size_t j = 0; j < mods.size(); ++j) {
+            if (mods[j].getIdGM() == idGM) {
+                std::vector<Matiere> mats = mods[j].getMatieres();
+                for (std::size_t k = 0; k < mats.size(); ++k)
+                    supprimerNotesMatiere(notes, mats[k].getIdMatiere());
+                mods.erase(mods.begin() + j);
+                groupes[i].setModules(mods);
+                return true;
+            }
+        }
+    }
+    return false;
+}

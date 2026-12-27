@@ -70,6 +70,7 @@ public:
                        TypeNote type);
     bool modifierNote(const std::string& idMatiere, int numInscription,
                       TypeNote type, double nouvelleValeur);
+    bool supprimerGroupeModule(const std::string& idGM);
 };
 std::ostream &operator<<(std::ostream &os, const GestionResultats &gestionResultats);
 #endif
