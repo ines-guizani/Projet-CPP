@@ -84,6 +84,15 @@ bool GestionResultats::ajouterNote(const Note& n) {
 }
 
 bool GestionResultats::supprimerEnseignant(int id) {
+    for (std::size_t i = 0; i < groupes.size(); ++i) {
+        std::vector<GroupeModule> mods = groupes[i].getModules();
+        for (std::size_t j = 0; j < mods.size(); ++j) {
+            std::vector<Matiere> mats = mods[j].getMatieres();
+            for (std::size_t k = 0; k < mats.size(); ++k)
+                if (mats[k].getIdEnseignant() == id)
+                    return false;
+        }
+    }
     for (std::size_t i = 0; i < enseignants.size(); ++i) {
         if (enseignants[i].getId() == id) {
             enseignants.erase(enseignants.begin() + i);
@@ -134,6 +143,14 @@ bool GestionResultats::modifierGroupe(const std::string& idGroupe,const std::str
 }
 
 bool GestionResultats::ajouterEtudiant(const std::string& idGroupe, const Etudiant& e) {
+    if (enseignantExiste(e.getId()))
+        return false;
+    for (std::size_t i = 0; i < groupes.size(); ++i) {
+        std::vector<Etudiant> etuds = groupes[i].getEtudiants();
+        for (std::size_t j = 0; j < etuds.size(); ++j)
+            if (etuds[j].getId() == e.getId())
+                return false;
+    }
     if (numInscriptionExiste(e.getNumInscription()))
         return false;
     for (std::size_t i = 0; i < groupes.size(); ++i) {
@@ -260,6 +277,8 @@ bool GestionResultats::supprimerMatiere(const std::string& idMatiere) {
             std::vector<Matiere> mats = mods[j].getMatieres();
             for (std::size_t k = 0; k < mats.size(); ++k) {
                 if (mats[k].getIdMatiere() == idMatiere) {
+                    if (mats.size() == 1)
+                        return false;
                     supprimerNotesMatiere(notes, idMatiere);
                     mats.erase(mats.begin() + k);
                     mods[j].setMatieres(mats);
