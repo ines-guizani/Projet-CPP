@@ -400,7 +400,7 @@ static void afficherGMExistants(GestionResultats& g) {
         }
     }
     if (vide)
-        std::cout << "(aucun groupe de modules)\n";
+        std::cout << "aucun groupe de modules!\n";
 }
 
 static void ajouterGroupeModuleMenu(GestionResultats& g) {
@@ -490,7 +490,110 @@ static void gererGroupesModules(GestionResultats& g) {
         } else if (choix == 3) {
             afficherGMExistants(g);
         } else {
-            std::cout << "Choix invalide.\n";
+            std::cout << "Choix invalide!\n";
+        }
+    }
+}
+
+static void afficherMatieresExistantes(GestionResultats& g) {
+    const std::vector<Groupe>& groupes = g.getGroupes();
+    bool vide = true;
+    for (std::size_t i = 0; i < groupes.size(); ++i) {
+        std::vector<GroupeModule> mods = groupes[i].getModules();
+        for (std::size_t j = 0; j < mods.size(); ++j) {
+            std::vector<Matiere> mats = mods[j].getMatieres();
+            for (std::size_t k = 0; k < mats.size(); ++k) {
+                std::cout << " " << mats[k] << "  [GM " << mods[j].getIdGM()
+                          << ", groupe " << groupes[i].getIdGroupe() << "]\n";
+                vide = false;
+            }
+        }
+    }
+    if (vide)
+        std::cout << "aucune matiere!\n";
+}
+
+static void ajouterMatiereMenu(GestionResultats& g) {
+    entete("AJOUTER UNE MATIERE");
+    afficherMatieresExistantes(g);
+    std::string idGroupe = lireTexte("Id du groupe : ");
+    std::string idGM = lireTexte("Id du groupe de modules : ");
+    std::string idMatiere = lireTexte("Id de la matiere : ");
+    if (g.matiereExiste(idMatiere)) {
+        std::cout << "Erreur : idMatiere deja pris!\n";
+        return;
+    }
+    std::string nomMatiere = lireTexte("Nom de la matiere : ");
+    double coef = lireDouble("Coefficient (> 0) : ");
+    int idEns = lireEntier("Id de l'enseignant : ");
+    if (!g.enseignantExiste(idEns)) {
+        std::cout << "Erreur : enseignant inexistant (creez-le d'abord)!\n";
+        return;
+    }
+    try {
+        Matiere m(idMatiere, nomMatiere, coef, idEns);
+        if (g.ajouterMatiere(idGroupe, idGM, m))
+            std::cout << "Matiere ajoutee.\n";
+        else
+            std::cout << "Ajout impossible (groupe ou GM introuvable)!\n";
+    } catch (const std::invalid_argument& ex) {
+        std::cout << "Valeur invalide : " << ex.what() << "\n";
+    }
+}
+
+static void supprimerMatiereMenu(GestionResultats& g) {
+    entete("SUPPRIMER UNE MATIERE");
+    afficherMatieresExistantes(g);
+    std::string idMatiere = lireTexte("Id de la matiere a supprimer : ");
+    if (!g.matiereExiste(idMatiere)) {
+        std::cout << "Matiere introuvable!\n";
+        return;
+    }
+    if (g.matiereADesNotes(idMatiere)) {
+        std::cout << "ATTENTION : cette matiere possede des notes!!\n";
+        if (!confirmer("Supprimer quand meme (les notes seront perdues) ? (o/n) : ")) {
+            std::cout << "Suppression annulee!\n";
+            return;
+        }
+    }
+    if (g.supprimerMatiere(idMatiere))
+        std::cout << "Matiere supprimee!\n";
+}
+
+static void modifierMatiereMenu(GestionResultats& g) {
+    entete("MODIFIER UNE MATIERE");
+    afficherMatieresExistantes(g);
+    std::string idMatiere = lireTexte("Id de la matiere a modifier : ");
+    if (!g.matiereExiste(idMatiere)) {
+        std::cout << "Matiere introuvable!\n";
+        return;
+    }
+    std::string nomMatiere = lireTexte("Nouveau nom : ");
+    double coef = lireDouble("Nouveau coefficient (> 0) : ");
+    try {
+        g.modifierMatiere(idMatiere, nomMatiere, coef);
+        std::cout << "Matiere modifiee!\n";
+    } catch (const std::invalid_argument& ex) {
+        std::cout << "Valeur invalide : " << ex.what() << "!\n";
+    }
+}
+
+static void gererMatieres(GestionResultats& g) {
+    while (true) {
+        entete("GERER LES MATIERES");
+        std::cout <<"1/ Ajouter\n"
+                  <<"2/ Supprimer\n"
+                  <<"3/ Modifier\n"
+                  <<"4/ Afficher la liste\n"
+                  <<"0/ Retour\n";
+        int choix = lireEntier("Votre choix : ");
+        if (choix == 0) return;
+        switch (choix) {
+            case 1: ajouterMatiereMenu(g); break;
+            case 2: supprimerMatiereMenu(g); break;
+            case 3: modifierMatiereMenu(g); break;
+            case 4: afficherMatieresExistantes(g); break;
+            default: std::cout << "Choix invalide!\n";
         }
     }
 }
@@ -536,6 +639,7 @@ void menuPrincipal() {
         std::cout << "\nGESTION DES RESULTATS DES ETUDIANTS\n"
                   <<"1/ Gerer les enseignants\n"
                   <<"2/ Gerer les etudiants\n"
+                  <<"3/ Gerer les matieres\n"
                   <<"4/ Gerer les groupes de modules\n"
                   <<"5/ Gerer les groupes\n"
                   <<"7/ Charger le jeu de demonstration\n"
@@ -548,6 +652,9 @@ void menuPrincipal() {
                 break;
             case 2:
                 gererEtudiants(gestion);
+                break;
+            case 3:
+                gererMatieres(gestion);
                 break;
             case 4:
                 gererGroupesModules(gestion);

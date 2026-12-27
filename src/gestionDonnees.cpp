@@ -1,5 +1,14 @@
 #include "../header/GestionResultats.h"
 
+static void supprimerNotesMatiere(std::vector<Note>& notes, const std::string& idMatiere) {
+    for (std::size_t i = 0; i < notes.size(); ) {
+        if (notes[i].getIdMatiere() == idMatiere)
+            notes.erase(notes.begin() + i);
+        else
+            ++i;
+    }
+}
+
 static void supprimerNotesEtudiant(std::vector<Note>& notes, int numInscription) {
     for (std::size_t i = 0; i < notes.size(); ) {
         if (notes[i].getNumInscription() == numInscription)
@@ -218,6 +227,81 @@ bool GestionResultats::modifierGroupeModule(const std::string& idGM,
                 mods[j].setCoefGM(coefGM);
                 trouve = true;
             }
+        }
+        if (trouve) {
+            groupes[i].setModules(mods);
+            return true;
+        }
+    }
+    return false;
+}
+
+bool GestionResultats::ajouterMatiere(const std::string& idGroupe,
+                                      const std::string& idGM,
+                                      const Matiere& m) {
+    if (matiereExiste(m.getIdMatiere()))
+        return false;
+    if (!enseignantExiste(m.getIdEnseignant()))
+        return false;
+    for (std::size_t i = 0; i < groupes.size(); ++i) {
+        if (groupes[i].getIdGroupe() != idGroupe)
+            continue;
+        std::vector<GroupeModule> mods = groupes[i].getModules();
+        for (std::size_t j = 0; j < mods.size(); ++j) {
+            if (mods[j].getIdGM() == idGM) {
+                mods[j].ajouterMatiere(m);
+                groupes[i].setModules(mods);
+                return true;
+            }
+        }
+        return false;
+    }
+    return false;
+}
+
+bool GestionResultats::matiereADesNotes(const std::string& idMatiere) const {
+    for (std::size_t i = 0; i < notes.size(); ++i)
+        if (notes[i].getIdMatiere() == idMatiere)
+            return true;
+    return false;
+}
+
+bool GestionResultats::supprimerMatiere(const std::string& idMatiere) {
+    for (std::size_t i = 0; i < groupes.size(); ++i) {
+        std::vector<GroupeModule> mods = groupes[i].getModules();
+        for (std::size_t j = 0; j < mods.size(); ++j) {
+            std::vector<Matiere> mats = mods[j].getMatieres();
+            for (std::size_t k = 0; k < mats.size(); ++k) {
+                if (mats[k].getIdMatiere() == idMatiere) {
+                    supprimerNotesMatiere(notes, idMatiere);
+                    mats.erase(mats.begin() + k);
+                    mods[j].setMatieres(mats);
+                    groupes[i].setModules(mods);
+                    return true;
+                }
+            }
+        }
+    }
+    return false;
+}
+
+bool GestionResultats::modifierMatiere(const std::string& idMatiere,
+                                       const std::string& nomMatiere,
+                                       double coef) {
+    for (std::size_t i = 0; i < groupes.size(); ++i) {
+        std::vector<GroupeModule> mods = groupes[i].getModules();
+        bool trouve = false;
+        for (std::size_t j = 0; j < mods.size(); ++j) {
+            std::vector<Matiere> mats = mods[j].getMatieres();
+            for (std::size_t k = 0; k < mats.size(); ++k) {
+                if (mats[k].getIdMatiere() == idMatiere) {
+                    mats[k].setNomMatiere(nomMatiere);
+                    mats[k].setCoef(coef);
+                    trouve = true;
+                }
+            }
+            if (trouve)
+                mods[j].setMatieres(mats);
         }
         if (trouve) {
             groupes[i].setModules(mods);

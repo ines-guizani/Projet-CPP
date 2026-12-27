@@ -60,6 +60,12 @@ public:
     bool ajouterGroupeModule(const std::string& idGroupe, const GroupeModule& gm);
     bool modifierGroupeModule(const std::string& idGM, 
                               const std::string& nomGM,double coefGM);
+    bool ajouterMatiere(const std::string& idGroupe, const std::string& idGM,
+                        const Matiere& m);
+    bool matiereADesNotes(const std::string& idMatiere) const;
+    bool supprimerMatiere(const std::string& idMatiere);
+    bool modifierMatiere(const std::string& idMatiere, const std::string& nomMatiere,
+                         double coef);
 };
 std::ostream &operator<<(std::ostream &os, const GestionResultats &gestionResultats);
 #endif
